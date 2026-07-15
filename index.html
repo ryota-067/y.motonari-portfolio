@@ -1,0 +1,1738 @@
+slides:山下基成オフィシャルポートフォリオ:index.html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOTONARI YAMASHITA - Official Portfolio</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Montserrat & Noto Sans JP -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,700;0,900;1,900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- AOS (Scroll Animation Library) -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <style>
+    /* ベース設定 */
+    body {
+      font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
+      background-color: #050811; /* 深いナイトブルー */
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    
+    /* スムーズスクロールとスクロールバーのカスタム */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 80px;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+
+    /* ネオンゴールドの輝きを演出するグローエフェクト */
+    .glow-amber {
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.3), 0 0 20px rgba(212, 175, 55, 0.2);
+    }
+    .border-glow {
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+    }
+
+    /* デジタルグリッド背景 */
+    .grid-overlay {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(212, 175, 55, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+    }
+
+    /* ヒーロースライド個別のレイヤースタイル */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+      z-index: 0;
+    }
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    /* 背景の浮遊する粒子エフェクト用のキャンバス */
+    #particle-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- 1. ナビゲーションバー -->
+  <nav class="fixed top-0 left-0 w-full bg-gray-950/80 backdrop-blur-md text-white z-50 border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="#" class="font-black text-xl tracking-[0.2em] text-white hover:text-amber-400 transition-colors duration-300">
+        M.<span class="text-amber-400">YAMASHITA</span>
+      </a>
+      <div class="flex items-center space-x-8 text-xs font-bold tracking-[0.15em]">
+        <a href="#nextmatch" class="text-amber-400 hover:text-amber-300 transition-all duration-300">NEXT MATCH</a>
+        <a href="#news" class="hover:text-amber-400 transition-all duration-300">NEWS</a>
+        <a href="#profile" class="hover:text-amber-400 transition-all duration-300">PROFILE</a>
+        <a href="#career" class="hover:text-amber-400 transition-all duration-300">CAREER</a>
+        <a href="#gallery" class="hover:text-amber-400 transition-all duration-300">GALLERY</a>
+        <!-- インスタボタン -->
+        <a href="https://instagram.com/motonari_918" target="_blank" rel="noopener noreferrer" 
+           class="border border-amber-400/40 text-amber-400 hover:text-gray-950 hover:bg-amber-400 px-4 py-2 rounded-full transition-all duration-300 flex items-center gap-2 shadow-lg shadow-amber-400/5">
+          <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">INSTAGRAM</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. ヒーローセクション（自動スライドショー背景） -->
+  <header class="min-h-screen flex items-center relative overflow-hidden pt-16">
+    <!-- スライドショー画像コンテナ（JSで管理データをロード） -->
+    <div id="hero-slideshow-container" class="absolute inset-0 z-0"></div>
+
+    <!-- テキスト可読性とデザイン性を高める暗転＆グラデーションマスク -->
+    <div class="absolute inset-0 z-1 bg-gradient-to-r from-gray-950/98 via-gray-950/85 to-transparent"></div>
+    <div class="absolute inset-0 z-1 bg-gradient-to-t from-gray-950/95 via-transparent to-transparent"></div>
+
+    <canvas id="particle-canvas"></canvas>
+    <div class="absolute inset-0 grid-overlay z-10"></div>
+    
+    <div class="absolute left-6 bottom-20 hidden lg:flex flex-col items-center space-y-6 z-20 text-[10px] tracking-[0.3em] font-bold text-gray-500/50">
+      <span class="rotate-90 origin-left">ATHLETE PORTFOLIO</span>
+      <div class="w-[1px] h-24 bg-gray-500/20"></div>
+      <span>EST. 2026</span>
+    </div>
+
+    <!-- 左寄せでテキストを配置 -->
+    <div class="max-w-7xl mx-auto px-6 py-12 w-full relative z-20">
+      <div data-text-container data-aos="fade-right" data-aos-duration="1200" class="max-w-3xl space-y-6">
+        <div class="inline-flex items-center gap-3 bg-amber-400/10 border border-amber-400/30 text-amber-400 font-bold px-4 py-1.5 rounded-full text-xs tracking-widest uppercase">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          Forward / FW
+        </div>
+        
+        <h1 class="text-6xl md:text-8xl font-black tracking-tighter text-white leading-none">
+          MOTONARI<br>
+          <span class="text-amber-400">YAMASHITA</span>
+        </h1>
+        
+        <blockquote class="border-l-2 border-amber-400 pl-4 text-gray-300 italic text-base md:text-lg tracking-wider font-light max-w-xl">
+          「攻、守、すべてにおいて圧倒的に。」
+        </blockquote>
+
+        <p class="text-gray-400 leading-relaxed text-sm md:text-base max-w-md">
+          圧倒的な推進力、裏への強烈なスプリント、精度高い攻撃パターン。熊本の名門・大津高で選手権準優勝を勝ち取った原動力が、現在は専修大学サッカー部をリードする。
+        </p>
+
+        <div class="flex flex-wrap gap-4 pt-4">
+          <a href="#nextmatch" class="bg-amber-400 hover:bg-amber-500 text-gray-950 font-bold px-8 py-3.5 rounded-lg shadow-lg shadow-amber-400/20 hover:shadow-amber-400/40 hover:-translate-y-0.5 transition-all duration-300 text-center tracking-wider text-xs md:text-sm">
+            NEXT MATCH INFO
+          </a>
+          <a href="#profile" class="bg-gray-900/60 hover:bg-gray-800 text-white font-bold px-6 py-3.5 rounded-lg border border-white/10 hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 text-center text-xs md:text-sm flex items-center justify-center gap-2">
+            PROFILE / SPEC
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] text-gray-500 tracking-widest animate-bounce z-20">
+      <span>NEXT MATCH</span>
+      <i data-lucide="chevron-down" class="w-4 h-4 text-amber-400"></i>
+    </div>
+  </header>
+
+  <!-- 3. NEXT MATCH セクション -->
+  <section id="nextmatch" class="py-28 relative bg-gradient-to-b from-[#050811] to-gray-950">
+    <div class="absolute inset-0 grid-overlay opacity-30 z-0"></div>
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+      
+      <div class="text-center mb-16" data-aos="fade-up">
+        <h2 class="text-5xl font-black tracking-widest text-white uppercase glow-amber">NEXT MATCH</h2>
+        <div class="w-20 h-[2px] bg-amber-400 mx-auto mt-4"></div>
+        <p class="text-amber-400 font-bold text-xs tracking-[0.2em] uppercase mt-3">次戦対戦スケジュール</p>
+      </div>
+
+      <!-- デジタルVSマッチボード -->
+      <div class="bg-gray-900/50 backdrop-blur-md border border-white/5 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden" data-aos="zoom-in" data-aos-duration="1200">
+        <div class="absolute -right-20 -bottom-20 text-gray-800/10 font-black text-[200px] select-none pointer-events-none tracking-tighter">
+          MATCH
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          
+          <!-- 左側：VS 対戦チーム（ファイル対応エンブレム） -->
+          <div class="lg:col-span-7 flex flex-col items-center md:flex-row justify-around gap-6 relative border-b lg:border-b-0 lg:border-r border-white/10 pb-8 lg:pb-0 lg:pr-8">
+            
+            <!-- HOME: 専修大学 -->
+            <div class="text-center space-y-4">
+              <a href="https://senshu-fc.com/" target="_blank" rel="noopener noreferrer" class="block group transition-transform hover:scale-105">
+                <div id="display-home-emblem-container" class="w-24 h-24 rounded-full bg-emerald-600/20 border-2 border-emerald-500 flex items-center justify-center mx-auto overflow-hidden shadow-lg shadow-emerald-500/10 group-hover:border-white transition-colors bg-gray-950">
+                  <!-- 動的にエンブレムを配置 -->
+                </div>
+              </a>
+              <div>
+                <p class="text-xs text-emerald-400 font-bold tracking-widest">HOME</p>
+                <h4 id="display-home-name" class="text-xl font-black text-white mt-1">専修大学</h4>
+                <a href="https://senshu-fc.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] text-gray-500 hover:text-emerald-400 font-bold tracking-wider mt-1.5 transition-colors">
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                  CLUB OFFICIAL SITE
+                </a>
+              </div>
+            </div>
+
+            <!-- VS中央デコレーション -->
+            <div class="text-center">
+              <span class="text-4xl md:text-6xl font-black italic text-amber-400 tracking-tighter glow-amber animate-pulse">VS</span>
+              <div id="display-match-league" class="text-xs bg-amber-400/10 border border-amber-400/20 text-amber-400 font-bold px-2.5 py-1 rounded-full mt-2 uppercase tracking-widest">
+                2部 LEAGUE
+              </div>
+            </div>
+
+            <!-- AWAY: 対戦相手 -->
+            <div class="text-center space-y-4">
+              <div id="display-away-emblem-container" class="w-24 h-24 rounded-full bg-amber-400/10 border-2 border-amber-400 flex items-center justify-center mx-auto overflow-hidden shadow-lg shadow-amber-400/10 bg-gray-950">
+                <!-- 動的にエンブレムを配置 -->
+              </div>
+              <div>
+                <p class="text-xs text-amber-400 font-bold tracking-widest">AWAY</p>
+                <h4 id="display-away-name" class="text-xl font-black text-white mt-1">立教大学</h4>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 右側：試合詳細 & 各種アクセスリンク -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <i data-lucide="calendar" class="text-amber-400 w-5 h-5"></i>
+                <div>
+                  <p class="text-[10px] text-gray-500 font-bold tracking-widest">MATCH DATE</p>
+                  <p id="display-match-date" class="text-lg font-bold text-white font-sans">2026.09.20 (SUN)</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <i data-lucide="clock" class="text-amber-400 w-5 h-5"></i>
+                <div>
+                  <p class="text-[10px] text-gray-500 font-bold tracking-widest">KICK OFF</p>
+                  <p id="display-match-time" class="text-lg font-bold text-white font-sans">14:00 K.O.</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <i data-lucide="map-pin" class="text-amber-400 w-5 h-5"></i>
+                <div>
+                  <p class="text-[10px] text-gray-500 font-bold tracking-widest">VENUE</p>
+                  <p id="display-match-venue" class="text-lg font-bold text-white">専修大学生田北グラウンド</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 grid grid-cols-2 gap-4">
+              <a id="display-match-map" href="https://maps.google.com" target="_blank" rel="noopener noreferrer" 
+                 class="bg-gray-950 hover:bg-gray-800 text-white border border-white/10 hover:border-amber-400 p-3.5 rounded-xl text-center text-xs font-bold tracking-widest flex items-center justify-center gap-2 transition-all duration-300">
+                <i data-lucide="map" class="w-4 h-4 text-amber-400"></i>
+                GOOGLE MAP
+              </a>
+              <a id="display-match-live" href="https://www.jufa-kanto.jp/" target="_blank" rel="noopener noreferrer" 
+                 class="bg-amber-400 hover:bg-amber-500 text-gray-950 p-3.5 rounded-xl text-center text-xs font-black tracking-widest flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-amber-400/5">
+                <i data-lucide="tv" class="w-4 h-4"></i>
+                GAME LIVE
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 4. NEWS（ニュース）セクション【新規追加：CMS対応！】 -->
+  <section id="news" class="py-28 relative bg-[#03060c] border-b border-white/5">
+    <div class="absolute inset-0 grid-overlay opacity-30 z-0"></div>
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+      
+      <div class="text-center mb-16" data-aos="fade-up">
+        <h2 class="text-5xl font-black tracking-widest text-white uppercase glow-amber">NEWS</h2>
+        <div class="w-20 h-[2px] bg-amber-400 mx-auto mt-4"></div>
+        <p class="text-amber-400 font-bold text-xs tracking-[0.2em] uppercase mt-3">最新情報 ＆ お知らせ</p>
+      </div>
+
+      <!-- ニュースリストコンテナ -->
+      <div id="news-container" class="space-y-6 max-w-4xl mx-auto" data-aos="fade-up" data-aos-duration="1200">
+        <!-- 動的にニュースリストが描画されます -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. プロフィールセクション -->
+  <section id="profile" class="py-28 relative bg-[#050811] border-b border-white/5">
+    <div class="absolute inset-0 grid-overlay opacity-50 z-0"></div>
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+      
+      <div class="text-center mb-20" data-aos="fade-up" data-aos-duration="1000">
+        <h2 class="text-5xl font-black tracking-widest text-white uppercase glow-amber">PROFILE</h2>
+        <div class="w-20 h-[2px] bg-amber-400 mx-auto mt-4"></div>
+        <p class="text-amber-400 font-bold text-xs tracking-[0.2em] uppercase mt-3">選手詳細 ＆ アビリティ</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-12 items-stretch">
+        
+        <!-- 左：詳細スペック -->
+        <div class="lg:col-span-5 bg-gray-900/40 backdrop-blur-md p-8 rounded-2xl border border-white/5 flex flex-col justify-between" data-aos="fade-right" data-aos-duration="1200">
+          <div class="space-y-6">
+            <h3 class="font-black text-xl text-amber-400 flex items-center gap-3 border-b border-white/10 pb-4">
+              <i data-lucide="fingerprint" class="w-5 h-5"></i> PERSONAL DATA
+            </h3>
+            <div class="space-y-4 font-sans">
+              <div class="flex justify-between py-2 border-b border-white/5"><span class="text-gray-400 text-sm">生年月日</span><span class="font-bold">2004年9月18日</span></div>
+              <div class="flex justify-between py-2 border-b border-white/5"><span class="text-gray-400 text-sm">出身地</span><span class="font-bold">熊本県天草市</span></div>
+              <div class="flex justify-between py-2 border-b border-white/5"><span class="text-gray-400 text-sm">身長 / 体重</span><span class="font-bold">174cm / 68kg</span></div>
+              <div class="flex justify-between py-2 border-b border-white/5"><span class="text-gray-400 text-sm">ポジション</span><span class="font-bold text-amber-400">FW (フォワード)</span></div>
+              <div class="flex justify-between py-2 border-b border-white/5 items-center">
+                <span class="text-gray-400 text-sm">所属大学</span>
+                <a href="https://senshu-fc.com/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 font-bold text-emerald-400 hover:text-white transition-colors duration-300">
+                  <span>専修大学 4年</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="mt-8 p-4 bg-emerald-500/5 rounded-xl border border-emerald-500/10 flex items-center gap-4">
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            <p class="text-xs text-gray-400 font-bold">専修大学体育会サッカー部（グリーン＆ホワイト）で闘志を燃やす</p>
+          </div>
+        </div>
+
+        <!-- 右：アビリティ -->
+        <div class="lg:col-span-7 bg-gray-900/40 backdrop-blur-md p-8 rounded-2xl border border-white/5 space-y-8" data-aos="fade-left" data-aos-duration="1200">
+          <h3 class="font-black text-xl text-amber-400 flex items-center gap-3 border-b border-white/10 pb-4">
+            <i data-lucide="swords" class="w-5 h-5"></i> STRIKER SKILLS
+          </h3>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            裏への驚異的な飛び出しと、前線での果敢なプレスがチームに多大なダイナミズムを与える。相手守備陣の隙に潜り込むインテリジェンスとフィジカル。
+          </p>
+
+          <div class="space-y-5">
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-bold tracking-wider"><span>LINE BREAK (裏への抜け出し)</span><span class="text-amber-400">95%</span></div>
+              <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full" style="width: 95%"></div></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-bold tracking-wider"><span>FINISHING (得点感覚)</span><span class="text-amber-400">90%</span></div>
+              <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full" style="width: 90%"></div></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-bold tracking-wider"><span>PRESSINGWORK (献飾的守備)</span><span class="text-amber-400">92%</span></div>
+              <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full" style="width: 92%"></div></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-bold tracking-wider"><span>DUEL (競り合いの強さ)</span><span class="text-amber-400">85%</span></div>
+              <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full" style="width: 85%"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. キャリアハイライト -->
+  <section id="career" class="py-28 relative bg-[#03060c]">
+    <div class="absolute inset-0 grid-overlay opacity-30 z-0"></div>
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+
+      <div class="text-center mb-20" data-aos="fade-up" data-aos-duration="1000">
+        <h2 class="text-5xl font-black tracking-widest text-white uppercase glow-amber">CAREER</h2>
+        <div class="w-20 h-[2px] bg-amber-400 mx-auto mt-4"></div>
+        <p class="text-amber-400 font-bold text-xs tracking-[0.2em] uppercase mt-3">キャリアタイムライン</p>
+      </div>
+
+      <!-- キャリアタイムライン（動画ボタンはCMS管理＆Coming Soon自動判定） -->
+      <div class="relative border-l border-white/10 ml-4 md:ml-32 space-y-16">
+        
+        <!-- 現在 (専修大学) -->
+        <div class="relative pl-8 md:pl-12 group" data-aos="fade-up" data-aos-duration="1000">
+          <div class="absolute -left-[5px] top-1.5 w-[9px] h-[9px] rounded-full bg-amber-400 ring-4 ring-amber-400/20 group-hover:scale-125 transition-transform duration-300"></div>
+          <span class="text-xs font-black tracking-widest bg-amber-400/10 text-amber-300 px-3 py-1 rounded">2023 - PRESENT</span>
+          <h3 class="text-2xl font-black mt-3 text-white group-hover:text-amber-400 transition-colors">専修大学体育会サッカー部</h3>
+          <p class="text-gray-400 text-sm md:text-base mt-2 leading-relaxed max-w-3xl">
+            タフでハイレベルな大学サッカー界に身を置き、最前線のストライカーとしての戦術的知性と身体的な強度を飛躍的に向上。関東大学リーグをはじめとする猛者たちとの真剣勝負でチームを導くゴールを狙い続ける。
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button id="btn-video-senshu" class="video-trigger-btn">
+              <!-- JSで動的にボタン描画 -->
+            </button>
+            <a href="https://senshu-fc.com/" target="_blank" rel="noopener noreferrer" class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500 hover:text-gray-950 px-4 py-2 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2">
+              <i data-lucide="globe" class="w-4 h-4"></i> CLUB WEB SITE
+            </a>
+          </div>
+        </div>
+
+        <!-- 高校 (大津) -->
+        <div class="relative pl-8 md:pl-12 group" data-aos="fade-up" data-aos-duration="1000">
+          <div class="absolute -left-[5px] top-1.5 w-[9px] h-[9px] rounded-full bg-gray-700 ring-4 ring-gray-700/20 group-hover:bg-amber-400 group-hover:ring-amber-400/20 transition-all duration-300"></div>
+          <span class="text-xs font-black tracking-widest bg-gray-800 text-gray-400 px-3 py-1 rounded">2020 - 2022</span>
+          <h3 class="text-2xl font-black mt-3 text-white group-hover:text-amber-400 transition-colors">熊本県立大津高校</h3>
+          <p class="text-gray-400 text-sm md:text-base mt-2 leading-relaxed max-w-3xl">
+            「公立の雄」と呼ばれる超名門校で激しい競争を生き抜く。3年時の全国高校サッカー選手権大会において、圧倒的なチームワークと闘志で同校初となる**全国準優勝**の歴史を創り上げた。
+          </p>
+          <div class="mt-4 flex flex-wrap gap-4 items-center">
+            <div class="inline-flex items-center gap-3 bg-amber-450/10 border border-amber-400/20 px-4 py-2 rounded-lg text-xs text-amber-300">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+              <span>第100回全国高校サッカー選手権大会 準優勝メンバー</span>
+            </div>
+            <button id="btn-video-ohtsu" class="video-trigger-btn">
+              <!-- JSで動的にボタン描画 -->
+            </button>
+          </div>
+        </div>
+
+        <!-- 中学 (FCK) -->
+        <div class="relative pl-8 md:pl-12 group" data-aos="fade-up" data-aos-duration="1000">
+          <div class="absolute -left-[5px] top-1.5 w-[9px] h-[9px] rounded-full bg-gray-700 ring-4 ring-gray-700/20 group-hover:bg-amber-400 group-hover:ring-amber-400/20 transition-all duration-300"></div>
+          <span class="text-xs font-black tracking-widest bg-gray-800 text-gray-400 px-3 py-1 rounded">2017 - 2019</span>
+          <h3 class="text-2xl font-black mt-3 text-white group-hover:text-amber-400 transition-colors">FCK マリーゴールド AMAKUSA U15</h3>
+          <p class="text-gray-400 text-sm md:text-base mt-2 leading-relaxed max-w-3xl">
+            熊本・天草の地で確かな技術、何よりも泥臭く全力で相手に競り勝つアスリートとしてのベースと反骨精神を叩き込まれたジュニアユース時代。
+          </p>
+          <button id="btn-video-fck" class="video-trigger-btn">
+            <!-- JSで動的にボタン描画 -->
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 写真集セクション（GALLERY） -->
+  <section id="gallery" class="py-28 relative bg-[#050811] border-t border-white/5">
+    <div class="absolute inset-0 grid-overlay opacity-30 z-0"></div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+
+      <div class="text-center mb-20" data-aos="fade-up" data-aos-duration="1000">
+        <h2 class="text-5xl font-black tracking-widest text-white uppercase glow-amber">GALLERY</h2>
+        <div class="w-20 h-[2px] bg-amber-400 mx-auto mt-4"></div>
+        <p class="text-amber-400 font-bold text-xs tracking-[0.2em] uppercase mt-3">ACTION ＆ MOMENTS</p>
+      </div>
+
+      <!-- 写真カードグリッド -->
+      <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8" data-aos="fade-up" data-aos-duration="1200">
+        <!-- 動的に写真が追加されます -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. アクセス・メッセージ ＆ SNS -->
+  <section id="contact" class="py-28 relative bg-[#03060c] border-t border-white/5">
+    <div class="absolute inset-0 grid-overlay opacity-50 z-0"></div>
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+
+      <div class="text-center mb-20" data-aos="fade-up" data-aos-duration="1000">
+        <h2 class="text-5xl font-black tracking-widest text-white uppercase glow-amber">CONTACT</h2>
+        <div class="w-20 h-[2px] bg-amber-400 mx-auto mt-4"></div>
+        <p class="text-amber-400 font-bold text-xs tracking-[0.2em] uppercase mt-3">応援メッセージ & お問い合わせ</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-12 items-stretch">
+        
+        <!-- 左：SNSアクセス & メッセージ -->
+        <div class="lg:col-span-5 bg-gray-900/40 backdrop-blur-md p-8 rounded-3xl border border-white/5 flex flex-col justify-between" data-aos="fade-right" data-aos-duration="1200">
+          <div class="space-y-6">
+            <h3 class="font-black text-2xl text-white">SNS & OFFICIAL ACCESS</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">
+              練習・試合風景やオフショットなど、最新の動向は公式Instagramからリアルタイムで発信されています。ぜひフォローして熱い応援を送りましょう！
+            </p>
+            
+            <div class="space-y-4 pt-4">
+              <a href="https://instagram.com/motonari_918" target="_blank" rel="noopener noreferrer" 
+                 class="flex items-center gap-4 bg-gradient-to-r from-purple-900/40 to-pink-900/40 border border-pink-500/30 p-5 rounded-2xl hover:scale-[1.02] transition-all duration-300 group">
+                <div class="p-3 bg-pink-600 rounded-xl group-hover:scale-110 transition-transform">
+                  <i data-lucide="instagram" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                  <p class="text-[10px] text-gray-400 font-bold">OFFICIAL INSTAGRAM</p>
+                  <p class="text-lg font-black text-white">@motonari_918</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-gray-950 p-6 rounded-2xl border border-white/5 mt-8 space-y-2">
+            <h4 class="font-bold text-sm text-amber-400">ファンレター・活動支援等のご連絡</h4>
+            <p class="text-xs text-gray-500 leading-relaxed">
+              各種お仕事のご依頼、取材依頼、メディア関連等のお問い合わせも右記フォーム、またはInstagramのDMにて受け付けております。
+            </p>
+          </div>
+        </div>
+
+        <!-- 右：メッセージ送信フォーム -->
+        <div class="lg:col-span-7" data-aos="fade-left" data-aos-duration="1200">
+          <form class="space-y-6 bg-gray-900/60 backdrop-blur-md p-8 md:p-10 rounded-3xl border border-white/5 shadow-2xl">
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-amber-450 mb-2">お名前</label>
+                <input type="text" required placeholder="山田 太郎" class="w-full bg-gray-950 border border-white/5 focus:border-amber-400 text-white px-4 py-3.5 rounded-xl outline-none transition duration-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-amber-450 mb-2">メールアドレス</label>
+                <input type="email" required placeholder="example@email.com" class="w-full bg-gray-950 border border-white/5 focus:border-amber-400 text-white px-4 py-3.5 rounded-xl outline-none transition duration-300 text-sm">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-amber-450 mb-2">応援メッセージ / お問い合わせ</label>
+              <textarea rows="5" required placeholder="応援メッセージ、お仕事のご連絡などをご記入ください。" class="w-full bg-gray-950 border border-white/5 focus:border-amber-400 text-white px-4 py-3.5 rounded-xl outline-none transition duration-300 text-sm"></textarea>
+            </div>
+            <button type="button" onclick="handleFormSubmit()" 
+                    class="w-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black py-4 rounded-xl transition duration-300 shadow-lg shadow-amber-400/10 hover:shadow-amber-400/30 text-sm tracking-widest uppercase">
+              メッセージを送信する
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. フッター -->
+  <footer class="bg-[#03060c] py-16 border-t border-white/5 text-center text-gray-500 text-xs">
+    <div class="max-w-6xl mx-auto px-6 space-y-6">
+      <div class="flex justify-center space-x-6">
+        <a href="https://instagram.com/motonari_918" target="_blank" rel="noopener noreferrer" 
+           class="text-gray-400 hover:text-amber-400 border border-white/5 hover:border-amber-400/40 p-3 rounded-full transition-all duration-300">
+          <i data-lucide="instagram" class="w-5 h-5"></i>
+        </a>
+      </div>
+      <div class="flex justify-center items-center gap-4 text-[10px]">
+        <p class="tracking-widest">&copy; 2026 Motonari Yamashita Official Site. All Rights Reserved.</p>
+        <span class="text-gray-800">|</span>
+        <!-- 管理者ログイン -->
+        <button onclick="openAdminAuth()" class="hover:text-amber-400 flex items-center gap-1 transition-colors">
+          <i data-lucide="key" class="w-3 h-3 text-amber-500"></i>
+          🔑 ADMIN
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ビデオ拡大モーダル -->
+  <div id="videoModal" class="fixed inset-0 bg-gray-950/95 z-[100] hidden flex flex-col items-center justify-center p-6 transition-all duration-300">
+    <button onclick="closeVideo()" class="absolute top-6 right-6 text-white hover:text-amber-400 transition-colors">
+      <i data-lucide="x" class="w-8 h-8"></i>
+    </button>
+    <div class="w-full max-w-4xl max-h-[80vh] flex flex-col items-center gap-4">
+      <div class="relative w-full aspect-video rounded-lg border border-white/10 overflow-hidden shadow-2xl bg-black">
+        <iframe id="videoPlayer" class="absolute inset-0 w-full h-full" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+      <p class="text-sm font-bold text-gray-300 text-center tracking-wider">CAREER HIGHLIGHT PLAY</p>
+    </div>
+  </div>
+
+  <!-- ライトボックス拡大モーダル -->
+  <div id="lightbox" class="fixed inset-0 bg-gray-950/95 z-[100] hidden flex flex-col items-center justify-center p-6 transition-all duration-300">
+    <button onclick="closeLightbox()" class="absolute top-6 right-6 text-white hover:text-amber-400 transition-colors">
+      <i data-lucide="x" class="w-8 h-8"></i>
+    </button>
+    <div class="max-w-4xl max-h-[80vh] flex flex-col items-center gap-4">
+      <img id="lightbox-img" src="" alt="拡大画像" class="max-w-full max-h-[70vh] object-contain rounded-lg border border-white/10 shadow-2xl">
+      <p id="lightbox-caption" class="text-sm font-bold text-gray-300 text-center tracking-wider"></p>
+    </div>
+  </div>
+
+  <!-- 🔐 運営者ログインモーダル -->
+  <div id="adminAuthModal" class="fixed inset-0 bg-gray-950/90 backdrop-blur-md z-[100] hidden flex flex-col items-center justify-center p-6">
+    <div class="bg-gray-900 border border-white/10 p-8 rounded-3xl max-w-md w-full space-y-6 shadow-2xl text-center">
+      <div class="w-16 h-16 bg-amber-400/10 border border-amber-400/30 text-amber-400 rounded-full flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-8 h-8"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-2xl font-black text-white">ADMIN LOGIN</h3>
+        <p class="text-xs text-gray-500">運営用のログイン用パスワードを入力してください</p>
+      </div>
+      <div class="space-y-4">
+        <input type="password" id="adminPasswordInput" placeholder="Password" class="w-full text-center bg-gray-950 border border-white/5 focus:border-amber-400 text-white px-4 py-3 rounded-xl outline-none text-sm tracking-widest">
+        <p id="adminAuthError" class="text-xs text-red-400 hidden">パスワードが間違っています</p>
+        <div class="flex gap-4">
+          <button onclick="closeAdminAuth()" class="w-1/2 bg-gray-950 hover:bg-gray-800 border border-white/5 py-3 rounded-xl text-xs font-bold transition">CANCEL</button>
+          <button onclick="submitAdminAuth()" class="w-1/2 bg-amber-400 hover:bg-amber-500 text-gray-950 py-3 rounded-xl text-xs font-black transition">VERIFY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🛠️ 運営者コントロールパネル（ダッシュボード） -->
+  <div id="adminDashboardModal" class="fixed inset-0 bg-gray-950/95 backdrop-blur-md z-[100] hidden flex flex-col items-center p-6 overflow-y-auto">
+    <div class="max-w-4xl w-full bg-gray-900 border border-white/10 rounded-3xl p-8 md:p-10 my-12 shadow-2xl relative space-y-8">
+      <button onclick="closeAdminDashboard()" class="absolute top-6 right-6 text-gray-500 hover:text-white transition">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <div class="flex items-center gap-4">
+          <div class="p-3 bg-amber-400/10 text-amber-400 border border-amber-400/30 rounded-2xl">
+            <i data-lucide="cog" class="w-8 h-8"></i>
+          </div>
+          <div>
+            <h3 class="text-2xl font-black text-white">OFFICIAL CONTROL DASHBOARD</h3>
+            <p class="text-xs text-gray-400">管理管理システム / リアルタイム編集</p>
+          </div>
+        </div>
+        
+        <!-- CMS タブ切替ボタン（5つにフルパワーアップ！） -->
+        <div class="flex bg-gray-950 p-1.5 rounded-full border border-white/5 overflow-x-auto max-w-full">
+          <button id="adminBtnTabGallery" onclick="switchAdminTab('gallery')" class="px-4 py-2 rounded-full text-xs font-black bg-amber-400 text-gray-950 shadow-lg shadow-amber-400/20 whitespace-nowrap">
+            🖼️ GALLERY
+          </button>
+          <button id="adminBtnTabMatch" onclick="switchAdminTab('match')" class="px-4 py-2 rounded-full text-xs font-bold text-gray-400 hover:text-white transition whitespace-nowrap">
+            ⚽ MATCH
+          </button>
+          <button id="adminBtnTabHero" onclick="switchAdminTab('hero')" class="px-4 py-2 rounded-full text-xs font-bold text-gray-400 hover:text-white transition whitespace-nowrap">
+            🌄 HERO
+          </button>
+          <button id="adminBtnTabNews" onclick="switchAdminTab('news')" class="px-4 py-2 rounded-full text-xs font-bold text-gray-400 hover:text-white transition whitespace-nowrap">
+            📰 NEWS
+          </button>
+          <button id="adminBtnTabVideo" onclick="switchAdminTab('video')" class="px-4 py-2 rounded-full text-xs font-bold text-gray-400 hover:text-white transition whitespace-nowrap">
+            🎬 VIDEO
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. ギャラリーマネジメント -->
+      <div id="adminTabGallery" class="grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 bg-gray-950 p-6 rounded-2xl border border-white/5 space-y-5">
+          <h4 class="font-bold text-sm text-amber-400 border-b border-white/5 pb-2">🖼️ 新規写真の追加</h4>
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">画像ソースの選択</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="srcBtnLocal" onclick="toggleImageSource('local')" class="bg-amber-400 text-gray-950 py-2 rounded-lg text-xs font-black">端末からアップ</button>
+                <button id="srcBtnUrl" onclick="toggleImageSource('url')" class="bg-gray-900 text-gray-400 border border-white/5 py-2 rounded-lg text-xs font-black">画像URLを指定</button>
+              </div>
+            </div>
+            <div id="localInputGroup" class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">端末から写真を選択</label>
+              <input type="file" id="adminFileInput" accept="image/*" class="w-full text-xs text-gray-400 bg-gray-900 border border-white/5 p-3 rounded-lg file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:bg-amber-400 file:text-gray-950 file:cursor-pointer">
+            </div>
+            <div id="urlInputGroup" class="space-y-2 hidden">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">画像URL (HTTPS)</label>
+              <input type="text" id="adminUrlInput" placeholder="https://example.com/photo.jpg" class="w-full bg-gray-900 border border-white/5 text-white px-3 py-2 rounded-lg text-xs outline-none">
+            </div>
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">タイトル</label>
+              <input type="text" id="adminTitleInput" placeholder="例：リーグ戦第3節" class="w-full bg-gray-900 border border-white/5 text-white px-3 py-2 rounded-lg text-xs outline-none">
+            </div>
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">カテゴリー / タグ</label>
+              <select id="adminCategoryInput" class="w-full bg-gray-900 border border-white/5 text-white px-3 py-2 rounded-lg text-xs outline-none">
+                <option value="UNIVERSITY">UNIVERSITY (専修大学)</option>
+                <option value="HIGH SCHOOL">HIGH SCHOOL (大津高校)</option>
+                <option value="TRAINING">TRAINING (トレーニング)</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">説明文</label>
+              <textarea id="adminDescInput" rows="3" placeholder="写真の詳細を記述してください" class="w-full bg-gray-900 border border-white/5 text-white p-3 rounded-lg text-xs outline-none"></textarea>
+            </div>
+            <button onclick="addPhotoToGallery()" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black py-3 rounded-xl text-xs tracking-widest uppercase transition">
+              写真をギャラリーに追加する
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 bg-gray-950 p-6 rounded-2xl border border-white/5 space-y-5 flex flex-col">
+          <div class="flex justify-between items-center border-b border-white/5 pb-2">
+            <h4 class="font-bold text-sm text-amber-400">📋 写真リスト（管理 ＆ 削除）</h4>
+            <button onclick="resetGalleryToDefault()" class="text-[10px] text-red-400 hover:text-red-500 font-bold flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i> デフォルトに戻す
+            </button>
+          </div>
+          <div id="adminPhotoList" class="space-y-3 max-h-[450px] overflow-y-auto pr-2"></div>
+        </div>
+      </div>
+
+      <!-- 2. NEXT MATCH 編集コンテンツ -->
+      <div id="adminTabMatch" class="hidden space-y-6">
+        <div class="bg-gray-950 p-6 md:p-8 rounded-2xl border border-white/5 space-y-6">
+          <div class="flex justify-between items-center border-b border-white/5 pb-3">
+            <h4 class="font-bold text-base text-amber-400">⚽ 試合スケジュールの変更・更新</h4>
+            <button onclick="resetNextMatchToDefault()" class="text-[10px] text-red-400 hover:text-red-500 font-bold flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i> 試合情報をリセット
+            </button>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="block text-[10px] text-gray-500 font-bold tracking-widest uppercase">大会・リーグ・トーナメント名</label>
+                <input type="text" id="adminMatchLeague" placeholder="例：2部 LEAGUE" class="w-full bg-gray-900 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+              
+              <div class="bg-gray-900/40 p-4 rounded-xl border border-white/5 space-y-3">
+                <p class="text-xs text-amber-400 font-bold tracking-wider">HOME TEAM (HOME)</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="space-y-2">
+                    <label class="block text-[9px] text-gray-500 font-bold tracking-widest uppercase">チーム名</label>
+                    <input type="text" id="adminMatchHomeName" placeholder="例：専修大学" class="w-full bg-gray-950 border border-white/5 text-white px-3 py-2 rounded-lg text-[11px] outline-none">
+                  </div>
+                  <div class="space-y-2">
+                    <label class="block text-[9px] text-gray-500 font-bold tracking-widest uppercase">略称（文字ロゴ）</label>
+                    <input type="text" id="adminMatchHomeAbbr" placeholder="例：SENSHU" class="w-full bg-gray-950 border border-white/5 text-white px-3 py-2 rounded-lg text-[11px] outline-none">
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <label class="block text-[9px] text-gray-500 font-bold tracking-widest uppercase">エンブレム画像</label>
+                  <div class="grid grid-cols-1 gap-2">
+                    <input type="file" id="adminMatchHomeLogoFile" accept="image/*" class="w-full text-[10px] text-gray-400 bg-gray-950 border border-white/5 p-2 rounded-lg file:mr-2 file:py-1 file:px-3 file:rounded file:bg-amber-400 file:text-gray-950 file:text-[9px] file:font-black file:cursor-pointer">
+                    <input type="text" id="adminMatchHomeLogo" placeholder="または画像URLを指定（空欄で文字ロゴを表示）" class="w-full bg-gray-950 border border-white/5 text-white px-3 py-2 rounded-lg text-[11px] outline-none">
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-gray-900/40 p-4 rounded-xl border border-white/5 space-y-3">
+                <p class="text-xs text-amber-400 font-bold tracking-wider">AWAY TEAM (AWAY)</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="space-y-2">
+                    <label class="block text-[9px] text-gray-500 font-bold tracking-widest uppercase">チーム名</label>
+                    <input type="text" id="adminMatchAwayName" placeholder="例：立教大学" class="w-full bg-gray-950 border border-white/5 text-white px-3 py-2 rounded-lg text-[11px] outline-none">
+                  </div>
+                  <div class="space-y-2">
+                    <label class="block text-[9px] text-gray-500 font-bold tracking-widest uppercase">略称（文字ロゴ）</label>
+                    <input type="text" id="adminMatchAwayAbbr" placeholder="例：RIKKYO" class="w-full bg-gray-950 border border-white/5 text-white px-3 py-2 rounded-lg text-[11px] outline-none">
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <label class="block text-[9px] text-gray-500 font-bold tracking-widest uppercase">エンブレム画像</label>
+                  <div class="grid grid-cols-1 gap-2">
+                    <input type="file" id="adminMatchAwayLogoFile" accept="image/*" class="w-full text-[10px] text-gray-400 bg-gray-950 border border-white/5 p-2 rounded-lg file:mr-2 file:py-1 file:px-3 file:rounded file:bg-amber-400 file:text-gray-950 file:text-[9px] file:font-black file:cursor-pointer">
+                    <input type="text" id="adminMatchAwayLogo" placeholder="または画像URLを指定（空欄で文字ロゴを表示）" class="w-full bg-gray-950 border border-white/5 text-white px-3 py-2 rounded-lg text-[11px] outline-none">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label class="block text-[10px] text-gray-500 font-bold tracking-widest uppercase">試合日程 (DATE)</label>
+                  <input type="text" id="adminMatchDate" placeholder="例：2026.09.20 (SUN)" class="w-full bg-gray-900 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+                </div>
+                <div class="space-y-2">
+                  <label class="block text-[10px] text-gray-500 font-bold tracking-widest uppercase">KICK OFF時刻</label>
+                  <input type="text" id="adminMatchTime" placeholder="例：14:00 K.O." class="w-full bg-gray-900 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+                </div>
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[10px] text-gray-500 font-bold tracking-widest uppercase">試合会場 (VENUE)</label>
+                <input type="text" id="adminMatchVenue" placeholder="例：専修大学生田北グラウンド" class="w-full bg-gray-900 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[10px] text-gray-500 font-bold tracking-widest uppercase">GOOGLE MAP リンク</label>
+                <input type="text" id="adminMatchMap" placeholder="Google MapのURL" class="w-full bg-gray-900 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[10px] text-gray-500 font-bold tracking-widest uppercase">GAME LIVE / 速報・配信URL</label>
+                <input type="text" id="adminMatchLive" placeholder="配信配信ページ等のURL" class="w-full bg-gray-900 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+            </div>
+          </div>
+
+          <button onclick="updateNextMatchInfo()" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black py-4 rounded-xl text-xs tracking-widest uppercase transition">
+            次の試合情報を更新する
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. HERO SLIDES 編集コンテンツ -->
+      <div id="adminTabHero" class="hidden space-y-6">
+        <div class="bg-gray-950 p-6 md:p-8 rounded-2xl border border-white/5 space-y-6">
+          <div class="flex justify-between items-center border-b border-white/5 pb-3">
+            <h4 class="font-bold text-base text-amber-400">🌄 ヒーロースライドショー画像の設定</h4>
+            <button onclick="resetHeroSlidesToDefault()" class="text-[10px] text-red-400 hover:text-red-500 font-bold flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i> スライドを初期状態に戻す
+            </button>
+          </div>
+          
+          <div class="grid md:grid-cols-3 gap-6">
+            <!-- SLIDE 1 -->
+            <div class="bg-gray-900/40 p-4 rounded-xl border border-white/5 space-y-3">
+              <p class="text-xs text-amber-400 font-bold tracking-wider flex items-center gap-1">
+                <span>SLIDE 1</span>
+                <span class="text-[9px] text-gray-500">(メイン写真)</span>
+              </p>
+              <div class="w-full h-24 bg-gray-950 rounded overflow-hidden border border-white/10 relative">
+                <img id="adminHeroPreview1" class="w-full h-full object-cover" src="">
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[8px] text-gray-500 font-bold uppercase">端末から写真を選択</label>
+                <input type="file" id="adminHeroFile1" accept="image/*" class="w-full text-[9px] text-gray-400 bg-gray-950 border border-white/5 p-1 rounded file:mr-2 file:py-1 file:px-2 file:bg-amber-400 file:text-gray-950 file:border-0 file:text-[9px] file:font-black">
+                <label class="block text-[8px] text-gray-500 font-bold uppercase">または画像URLを指定</label>
+                <input type="text" id="adminHeroUrl1" placeholder="https://example.com/slide1.jpg" class="w-full bg-gray-950 border border-white/5 text-white px-2 py-1.5 rounded text-[10px] outline-none">
+              </div>
+            </div>
+            
+            <!-- SLIDE 2 -->
+            <div class="bg-gray-900/40 p-4 rounded-xl border border-white/5 space-y-3">
+              <p class="text-xs text-amber-400 font-bold tracking-wider">SLIDE 2</p>
+              <div class="w-full h-24 bg-gray-950 rounded overflow-hidden border border-white/10 relative">
+                <img id="adminHeroPreview2" class="w-full h-full object-cover" src="">
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[8px] text-gray-500 font-bold uppercase">端末から写真を選択</label>
+                <input type="file" id="adminHeroFile2" accept="image/*" class="w-full text-[9px] text-gray-400 bg-gray-950 border border-white/5 p-1 rounded file:mr-2 file:py-1 file:px-2 file:bg-amber-400 file:text-gray-950 file:border-0 file:text-[9px] file:font-black">
+                <label class="block text-[8px] text-gray-500 font-bold uppercase">または画像URLを指定</label>
+                <input type="text" id="adminHeroUrl2" placeholder="https://example.com/slide2.jpg" class="w-full bg-gray-950 border border-white/5 text-white px-2 py-1.5 rounded text-[10px] outline-none">
+              </div>
+            </div>
+            
+            <!-- SLIDE 3 -->
+            <div class="bg-gray-900/40 p-4 rounded-xl border border-white/5 space-y-3">
+              <p class="text-xs text-amber-400 font-bold tracking-wider">SLIDE 3</p>
+              <div class="w-full h-24 bg-gray-950 rounded overflow-hidden border border-white/10 relative">
+                <img id="adminHeroPreview3" class="w-full h-full object-cover" src="">
+              </div>
+              <div class="space-y-2">
+                <label class="block text-[8px] text-gray-500 font-bold uppercase">端末から写真を選択</label>
+                <input type="file" id="adminHeroFile3" accept="image/*" class="w-full text-[9px] text-gray-400 bg-gray-950 border border-white/5 p-1 rounded file:mr-2 file:py-1 file:px-2 file:bg-amber-400 file:text-gray-950 file:border-0 file:text-[9px] file:font-black">
+                <label class="block text-[8px] text-gray-500 font-bold uppercase">または画像URLを指定</label>
+                <input type="text" id="adminHeroUrl3" placeholder="https://example.com/slide3.jpg" class="w-full bg-gray-950 border border-white/5 text-white px-2 py-1.5 rounded text-[10px] outline-none">
+              </div>
+            </div>
+          </div>
+          
+          <button onclick="updateHeroSlideshowInfo()" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black py-4 rounded-xl text-xs tracking-widest uppercase transition">
+            ヒーロースライドを保存・更新する
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. ニュースマネジメント（NEWタブ：ニュース配信システム） -->
+      <div id="adminTabNews" class="hidden grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 bg-gray-950 p-6 rounded-2xl border border-white/5 space-y-5">
+          <h4 class="font-bold text-sm text-amber-400 border-b border-white/5 pb-2">📰 新規ニュース配信</h4>
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">配信日付 (自動取得中)</label>
+              <input type="text" id="adminNewsDateInput" placeholder="例：2026.07.16" class="w-full bg-gray-900 border border-white/5 text-white px-3 py-2 rounded-lg text-xs outline-none">
+            </div>
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">タイトル</label>
+              <input type="text" id="adminNewsTitleInput" placeholder="ニュースのタイトルを入力" class="w-full bg-gray-900 border border-white/5 text-white px-3 py-2 rounded-lg text-xs outline-none">
+            </div>
+            <div class="space-y-2">
+              <label class="block text-[10px] text-gray-500 font-bold tracking-widest">本文</label>
+              <textarea id="adminNewsContentInput" rows="5" placeholder="ニュースの本文を記述してください" class="w-full bg-gray-900 border border-white/5 text-white p-3 rounded-lg text-xs outline-none"></textarea>
+            </div>
+            <button onclick="addNews()" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black py-3 rounded-xl text-xs tracking-widest uppercase transition">
+              ニュースを即時配信する
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 bg-gray-950 p-6 rounded-2xl border border-white/5 space-y-5 flex flex-col">
+          <div class="flex justify-between items-center border-b border-white/5 pb-2">
+            <h4 class="font-bold text-sm text-amber-400">📋 ニュース一覧・管理</h4>
+            <button onclick="resetNewsToDefault()" class="text-[10px] text-red-400 hover:text-red-500 font-bold flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i> リセット
+            </button>
+          </div>
+          <div id="adminNewsList" class="space-y-3 max-h-[450px] overflow-y-auto pr-2"></div>
+        </div>
+      </div>
+
+      <!-- 5. ビデオマネジメント（NEWタブ：YouTube URL ＆ Coming Soon 管理） -->
+      <div id="adminTabVideo" class="hidden space-y-6">
+        <div class="bg-gray-950 p-6 md:p-8 rounded-2xl border border-white/5 space-y-6">
+          <div class="flex justify-between items-center border-b border-white/5 pb-3">
+            <h4 class="font-bold text-base text-amber-400">🎬 キャリア動画 YouTube URL設定</h4>
+            <span class="text-xs text-gray-500">※URLを空欄に設定すると、タイムライン上に「COMING SOON (準備中)」と自動で表示されます。</span>
+          </div>
+
+          <div class="space-y-6">
+            <!-- FCK -->
+            <div class="bg-gray-900/40 p-5 rounded-2xl border border-white/5 space-y-3">
+              <p class="text-xs text-amber-400 font-bold tracking-wider">FCK MARIGOLD U15 (中学時代)</p>
+              <div class="space-y-2">
+                <label class="block text-[9px] text-gray-500 font-bold">YouTube動画リンク (URLをそのまま貼り付け)</label>
+                <input type="text" id="adminVideoUrlFck" placeholder="例：https://www.youtube.com/watch?v=xxx" class="w-full bg-gray-950 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+            </div>
+
+            <!-- 大津 -->
+            <div class="bg-gray-900/40 p-5 rounded-2xl border border-white/5 space-y-3">
+              <p class="text-xs text-amber-400 font-bold tracking-wider">大津高校 (高校時代 / 全国選手権準優勝)</p>
+              <div class="space-y-2">
+                <label class="block text-[9px] text-gray-500 font-bold">YouTube動画リンク</label>
+                <input type="text" id="adminVideoUrlOhtsu" placeholder="例：https://www.youtube.com/watch?v=xxx" class="w-full bg-gray-950 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+            </div>
+
+            <!-- 専修大学 -->
+            <div class="bg-gray-900/40 p-5 rounded-2xl border border-white/5 space-y-3">
+              <p class="text-xs text-amber-400 font-bold tracking-wider">専修大学 (現在)</p>
+              <div class="space-y-2">
+                <label class="block text-[9px] text-gray-500 font-bold">YouTube動画リンク</label>
+                <input type="text" id="adminVideoUrlSenshu" placeholder="例：https://www.youtube.com/watch?v=xxx" class="w-full bg-gray-950 border border-white/5 text-white px-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-400">
+              </div>
+            </div>
+          </div>
+
+          <button onclick="updateVideosInfo()" class="w-full bg-amber-400 hover:bg-amber-500 text-gray-950 font-black py-4 rounded-xl text-xs tracking-widest uppercase transition">
+            動画URL設定を保存・更新する
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- 初期デフォルトデータ群 ---
+    
+    // 1. ギャラリー
+    const defaultGallery = [
+      {
+        id: "1",
+        src: "watermarked_img_10571970006270109853.png",
+        title: "攻、守、すべてにおいて圧倒的に。",
+        desc: "気迫あふれる表情でピッチを掌握。FWとしての真価が試される瞬間。",
+        category: "PLAY SCENE #1",
+        tag: "UNIVERSITY"
+      },
+      {
+        id: "2",
+        src: "watermarked_img_10571970006270109853.png",
+        title: "飽くなき鍛錬と進化",
+        desc: "日々のトレーニングこそが、週末の試合で勝機を生む最高のスパイスとなる。",
+        category: "PLAY SCENE #2",
+        tag: "TRAINING"
+      },
+      {
+        id: "3",
+        src: "watermarked_img_10571970006270109853.png",
+        title: "栄光の大津高校時代",
+        desc: "仲間たちと泥だらけになって掴み取った全国選手権準優勝。大きな誇りを胸に歩む。",
+        category: "PLAY SCENE #3",
+        tag: "HIGH SCHOOL"
+      }
+    ];
+
+    // 2. 対戦情報
+    const defaultNextMatch = {
+      league: "2部 LEAGUE",
+      homeName: "専修大学",
+      homeAbbr: "SENSHU",
+      homeLogo: "", 
+      awayName: "立教大学",
+      awayAbbr: "RIKKYO",
+      awayLogo: "",
+      date: "2026.09.20 (SUN)",
+      time: "14:00 K.O.",
+      venue: "専修大学生田北グラウンド",
+      mapUrl: "https://maps.google.com",
+      liveUrl: "https://www.jufa-kanto.jp/"
+    };
+
+    // 3. ヒーロースライドショー背景
+    const defaultHeroSlides = [
+      "watermarked_img_10571970006270109853.png", // メイン（山下選手）
+      "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=1280", // サッカースタジアム
+      "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1280"  // サッカーグラウンド
+    ];
+
+    // 4. ニュース（新規CMS実装分）
+    const defaultNews = [
+      {
+        id: "n1",
+        date: "2026.07.16",
+        title: "公式サイトに新機能「NEWS ＆ ビデオCMS」を実装完了！",
+        content: "ファンの皆様に山下選手の最新動向を素早くお届けできるよう、本日公式NEWSボードを新設。キャリアタイムラインの動画もリアルタイム管理に対応しました。"
+      },
+      {
+        id: "n2",
+        date: "2026.06.28",
+        title: "【関東大学リーグ】次節立教大学戦に向けた調整と意気込み",
+        content: "「FWとして決定的なシーンで必ずラインブレイクを狙い、ホーム生田グラウンドを盛り上げます」と、次節を前に闘志を燃やすインタビューを公開しました。"
+      },
+      {
+        id: "n3",
+        date: "2026.05.15",
+        title: "専修大学サッカー部、関東2部開幕ダッシュで首位躍進",
+        content: "山下選手は前線での強烈なプレッシングと持ち前の裏への飛び出しで得点機を演出し、チームの開幕連勝を力強く牽引しています。"
+      }
+    ];
+
+    // 5. タイムラインYouTube動画（新規CMS＆Coming Soon対応）
+    // 空欄にすることでフロントで自動的に「COMING SOON (準備中)」になります
+    const defaultVideos = {
+      fck: "", // 中学時代はデフォルトComing Soon
+      ohtsu: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", // サンプル（Rick Astley）
+      senshu: "" // 大学時代もデフォルトComing Soon
+    };
+
+    // ローカルストレージロード
+    let currentGallery = JSON.parse(localStorage.getItem('motonari_gallery')) || [...defaultGallery];
+    let currentNextMatch = JSON.parse(localStorage.getItem('motonari_nextmatch')) || {...defaultNextMatch};
+    let currentHeroSlides = JSON.parse(localStorage.getItem('motonari_hero_slides')) || [...defaultHeroSlides];
+    let currentNews = JSON.parse(localStorage.getItem('motonari_news')) || [...defaultNews];
+    let currentVideos = JSON.parse(localStorage.getItem('motonari_videos')) || {...defaultVideos};
+
+
+    // --- 便利な YouTube URL コンバーター ---
+    // 通常の共有用URL等を、iframe再生用の /embed/ 形式に自動置換
+    function convertToEmbedUrl(url) {
+      if (!url) return "";
+      let videoId = "";
+      // モバイル共有形式: https://youtu.be/xxxx
+      if (url.includes("youtu.be/")) {
+        videoId = url.split("youtu.be/")[1].split(/[?#]/)[0];
+      }
+      // ブラウザURL形式: https://www.youtube.com/watch?v=xxxx
+      else if (url.includes("v=")) {
+        videoId = url.split("v=")[1].split(/[&#]/)[0];
+      }
+      // すでに埋め込み形式の場合
+      else if (url.includes("embed/")) {
+        videoId = url.split("embed/")[1].split(/[?#]/)[0];
+      }
+      
+      if (videoId) {
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      }
+      return url; // 判別できない場合はそのまま返す
+    }
+
+
+    // --- ヒーロースライドショー制御 ---
+    let currentSlideIndex = 0;
+    let slideshowTimer = null;
+
+    function renderHeroSlideshow() {
+      const container = document.getElementById('hero-slideshow-container');
+      container.innerHTML = '';
+
+      currentHeroSlides.forEach((slideUrl, idx) => {
+        const slideDiv = document.createElement('div');
+        slideDiv.className = `hero-slide ${idx === 0 ? 'active' : ''}`;
+        slideDiv.style.backgroundImage = `url('${slideUrl}')`;
+        container.appendChild(slideDiv);
+      });
+
+      startHeroSlideshow();
+    }
+
+    function startHeroSlideshow() {
+      if (slideshowTimer) clearInterval(slideshowTimer);
+      const slides = document.querySelectorAll('.hero-slide');
+      if (slides.length <= 1) return;
+
+      currentSlideIndex = 0;
+      slideshowTimer = setInterval(() => {
+        slides[currentSlideIndex].classList.remove('active');
+        currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+        slides[currentSlideIndex].classList.add('active');
+      }, 5000); // 5秒間隔
+    }
+
+
+    // --- ニュース（NEWS）セクションの描画システム ---
+    function renderNews() {
+      const container = document.getElementById('news-container');
+      container.innerHTML = '';
+
+      if (currentNews.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-gray-900/30 rounded-2xl border border-white/5">
+            <p class="text-sm text-gray-500">現在、新しいニュースはありません。</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 新しいニュース順に並べるため逆順でループ
+      const sortedNews = [...currentNews].reverse();
+
+      sortedNews.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "bg-gray-900/40 backdrop-blur-md p-6 md:p-8 rounded-2xl border border-white/5 hover:border-amber-400/20 transition-all duration-300 relative overflow-hidden group";
+        
+        card.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-amber-400 font-sans tracking-wider">${item.date}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span class="text-[9px] bg-amber-400/10 text-amber-300 px-2 py-0.5 rounded font-black tracking-widest">OFFICIAL NEWS</span>
+            </div>
+          </div>
+          <h3 class="text-lg md:text-xl font-black text-white group-hover:text-amber-400 transition-colors">${item.title}</h3>
+          <p class="text-sm text-gray-400 mt-3 leading-relaxed font-light">${item.content}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+
+    // --- タイムライン動画ボタンの自動 Coming Soon 判定 ---
+    function renderTimelineButtons() {
+      const targets = ['fck', 'ohtsu', 'senshu'];
+      targets.forEach(key => {
+        const btn = document.getElementById(`btn-video-${key}`);
+        if (!btn) return;
+
+        const rawUrl = currentVideos[key];
+        if (rawUrl && rawUrl.trim() !== '') {
+          // 動画が存在する
+          btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> PLAY VIDEO`;
+          btn.className = "bg-amber-400/10 border border-amber-400/30 text-amber-300 hover:bg-amber-400 hover:text-gray-950 px-4 py-2 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2";
+          btn.onclick = () => openVideo(key);
+        } else {
+          // 動画が存在しない (Coming Soon)
+          btn.innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-gray-500"></i> COMING SOON`;
+          btn.className = "bg-gray-900/40 border border-white/5 text-gray-500 cursor-not-allowed px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2";
+          btn.onclick = () => alert("こちらのフェーズのハイライト動画は現在「Coming Soon（準備中）」です。公式の公開まで今しばらくお待ちください！");
+        }
+      });
+      lucide.createIcons();
+    }
+
+
+    // --- ギャラリー描画 ---
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+
+      currentGallery.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = "group bg-gray-900/40 rounded-2xl border border-white/5 overflow-hidden shadow-2xl hover:border-amber-400/30 transition-all duration-300 cursor-pointer";
+        card.setAttribute('onclick', `openLightbox('${item.src}', '${item.title}')`);
+        
+        let tagBg = "bg-amber-400 text-gray-950";
+        if (item.tag === "UNIVERSITY") {
+          tagBg = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        } else if (item.tag === "HIGH SCHOOL") {
+          tagBg = "bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        } else {
+          tagBg = "bg-gray-800 text-gray-300 border border-white/5";
+        }
+
+        card.innerHTML = `
+          <div class="h-72 overflow-hidden relative bg-gray-800">
+            <img src="${item.src}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent opacity-60"></div>
+            <div class="absolute bottom-4 left-4">
+              <span class="text-[9px] ${tagBg} font-black px-2.5 py-1 rounded tracking-widest uppercase">${item.category || ('MOMENT #' + (index+1))}</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <h4 class="text-lg font-black text-white group-hover:text-amber-405 transition-colors">${item.title}</h4>
+            <p class="text-xs text-gray-400 mt-2 leading-relaxed">${item.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      renderAdminPhotoList();
+    }
+
+
+    // --- 次戦マッチデータの描画 ---
+    function renderNextMatch() {
+      const homeEmblemContainer = document.getElementById('display-home-emblem-container');
+      if (currentNextMatch.homeLogo && currentNextMatch.homeLogo.trim() !== '') {
+        homeEmblemContainer.innerHTML = `<img src="${currentNextMatch.homeLogo}" alt="Home Logo" class="w-full h-full object-contain p-2">`;
+      } else {
+        homeEmblemContainer.innerHTML = `<span id="display-home-abbr" class="font-black text-2xl text-white tracking-widest">${currentNextMatch.homeAbbr}</span>`;
+      }
+
+      const awayEmblemContainer = document.getElementById('display-away-emblem-container');
+      if (currentNextMatch.awayLogo && currentNextMatch.awayLogo.trim() !== '') {
+        awayEmblemContainer.innerHTML = `<img src="${currentNextMatch.awayLogo}" alt="Away Logo" class="w-full h-full object-contain p-2">`;
+      } else {
+        awayEmblemContainer.innerHTML = `<span id="display-away-abbr" class="font-black text-2xl text-white tracking-widest">${currentNextMatch.awayAbbr}</span>`;
+      }
+
+      document.getElementById('display-home-name').textContent = currentNextMatch.homeName;
+      document.getElementById('display-away-name').textContent = currentNextMatch.awayName;
+      document.getElementById('display-match-league').textContent = currentNextMatch.league;
+      document.getElementById('display-match-date').textContent = currentNextMatch.date;
+      document.getElementById('display-match-time').textContent = currentNextMatch.time;
+      document.getElementById('display-match-venue').textContent = currentNextMatch.venue;
+      document.getElementById('display-match-map').href = currentNextMatch.mapUrl;
+      document.getElementById('display-match-live').href = currentNextMatch.liveUrl;
+    }
+
+
+    // --- ADMIN SYSTEM 管理画面の制御システム ---
+
+    // 1. 各フォーム充填
+    function fillNextMatchForm() {
+      document.getElementById('adminMatchLeague').value = currentNextMatch.league;
+      document.getElementById('adminMatchHomeName').value = currentNextMatch.homeName;
+      document.getElementById('adminMatchHomeAbbr').value = currentNextMatch.homeAbbr;
+      document.getElementById('adminMatchHomeLogo').value = currentNextMatch.homeLogo || '';
+      document.getElementById('adminMatchAwayName').value = currentNextMatch.awayName;
+      document.getElementById('adminMatchAwayAbbr').value = currentNextMatch.awayAbbr;
+      document.getElementById('adminMatchAwayLogo').value = currentNextMatch.awayLogo || '';
+      document.getElementById('adminMatchDate').value = currentNextMatch.date;
+      document.getElementById('adminMatchTime').value = currentNextMatch.time;
+      document.getElementById('adminMatchVenue').value = currentNextMatch.venue;
+      document.getElementById('adminMatchMap').value = currentNextMatch.mapUrl;
+      document.getElementById('adminMatchLive').value = currentNextMatch.liveUrl;
+    }
+
+    function fillHeroSlidesForm() {
+      document.getElementById('adminHeroPreview1').src = currentHeroSlides[0];
+      document.getElementById('adminHeroPreview2').src = currentHeroSlides[1];
+      document.getElementById('adminHeroPreview3').src = currentHeroSlides[2];
+
+      document.getElementById('adminHeroUrl1').value = currentHeroSlides[0].startsWith('data:image') ? '' : currentHeroSlides[0];
+      document.getElementById('adminHeroUrl2').value = currentHeroSlides[1].startsWith('data:image') ? '' : currentHeroSlides[1];
+      document.getElementById('adminHeroUrl3').value = currentHeroSlides[2].startsWith('data:image') ? '' : currentHeroSlides[2];
+    }
+
+    function fillNewsForm() {
+      // ニュース用日付は今日の2026年日付を自動挿入
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('adminNewsDateInput').value = `${yyyy}.${mm}.${dd}`;
+      document.getElementById('adminNewsTitleInput').value = '';
+      document.getElementById('adminNewsContentInput').value = '';
+      renderAdminNewsList();
+    }
+
+    function fillVideoForm() {
+      document.getElementById('adminVideoUrlFck').value = currentVideos.fck || '';
+      document.getElementById('adminVideoUrlOhtsu').value = currentVideos.ohtsu || '';
+      document.getElementById('adminVideoUrlSenshu').value = currentVideos.senshu || '';
+    }
+
+    // 2. タイムライン動画URLの保存
+    function updateVideosInfo() {
+      currentVideos = {
+        fck: document.getElementById('adminVideoUrlFck').value.trim(),
+        ohtsu: document.getElementById('adminVideoUrlOhtsu').value.trim(),
+        senshu: document.getElementById('adminVideoUrlSenshu').value.trim()
+      };
+      
+      localStorage.setItem('motonari_videos', JSON.stringify(currentVideos));
+      renderTimelineButtons();
+      alert("YouTube動画のURL設定を保存・更新しました！");
+    }
+
+    // 3. ニュース追加 ＆ 削除
+    function addNews() {
+      const date = document.getElementById('adminNewsDateInput').value.trim();
+      const title = document.getElementById('adminNewsTitleInput').value.trim();
+      const content = document.getElementById('adminNewsContentInput').value.trim();
+
+      if (!date || !title || !content) {
+        alert("配信日付、タイトル、本文をすべて入力してください。");
+        return;
+      }
+
+      const newNews = {
+        id: "news_" + Date.now(),
+        date: date,
+        title: title,
+        content: content
+      };
+
+      currentNews.push(newNews);
+      localStorage.setItem('motonari_news', JSON.stringify(currentNews));
+      
+      renderNews();
+      fillNewsForm();
+      alert("新しい公式ニュースを即時配信・公開しました！");
+    }
+
+    function deleteNews(id) {
+      if (confirm("このニュース配信を削除してもよろしいですか？")) {
+        currentNews = currentNews.filter(n => n.id !== id);
+        localStorage.setItem('motonari_news', JSON.stringify(currentNews));
+        renderNews();
+        renderAdminNewsList();
+      }
+    }
+
+    function resetNewsToDefault() {
+      if (confirm("ニュースデータをデフォルトの初期状態に戻しますか？")) {
+        currentNews = [...defaultNews];
+        localStorage.removeItem('motonari_news');
+        renderNews();
+        fillNewsForm();
+      }
+    }
+
+    function renderAdminNewsList() {
+      const listContainer = document.getElementById('adminNewsList');
+      listContainer.innerHTML = '';
+
+      if (currentNews.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-gray-600 text-center py-8">現在、お知らせはありません。</p>`;
+        return;
+      }
+
+      const sorted = [...currentNews].reverse();
+      sorted.forEach(item => {
+        const row = document.createElement('div');
+        row.className = "bg-gray-900 border border-white/5 p-4 rounded-xl flex items-center justify-between gap-4";
+        row.innerHTML = `
+          <div class="min-w-0">
+            <span class="text-[9px] text-amber-500 font-sans tracking-widest font-black">${item.date}</span>
+            <p class="text-xs font-bold text-white truncate mt-1">${item.title}</p>
+          </div>
+          <button onclick="deleteNews('${item.id}')" class="p-2 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white rounded-lg transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        listContainer.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+
+    // --- ギャラリー管理者側設定 ---
+    function renderAdminPhotoList() {
+      const listContainer = document.getElementById('adminPhotoList');
+      listContainer.innerHTML = '';
+
+      if (currentGallery.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-gray-600 text-center py-8">登録されている写真がありません</p>`;
+        return;
+      }
+
+      currentGallery.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = "flex items-center gap-4 bg-gray-900 border border-white/5 p-3 rounded-xl";
+        row.innerHTML = `
+          <img src="${item.src}" class="w-12 h-12 object-cover rounded-lg border border-white/10 flex-shrink-0">
+          <div class="flex-grow min-w-0">
+            <p class="text-xs font-bold text-white truncate">${item.title}</p>
+            <p class="text-[9px] text-amber-500 font-sans tracking-wider mt-1 font-black uppercase">${item.tag}</p>
+          </div>
+          <button onclick="deletePhoto(${index})" class="p-2 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white rounded-lg transition-all duration-200">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        listContainer.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    let selectedImageSource = 'local';
+    function toggleImageSource(type) {
+      selectedImageSource = type;
+      const btnLocal = document.getElementById('srcBtnLocal');
+      const btnUrl = document.getElementById('srcBtnUrl');
+      const localGrp = document.getElementById('localInputGroup');
+      const urlGrp = document.getElementById('urlInputGroup');
+
+      if (type === 'local') {
+        btnLocal.className = "bg-amber-400 text-gray-950 py-2 rounded-lg text-xs font-black";
+        btnUrl.className = "bg-gray-900 text-gray-400 border border-white/5 py-2 rounded-lg text-xs font-black";
+        localGrp.classList.remove('hidden');
+        urlGrp.classList.add('hidden');
+      } else {
+        btnLocal.className = "bg-gray-900 text-gray-400 border border-white/5 py-2 rounded-lg text-xs font-black";
+        btnUrl.className = "bg-amber-400 text-gray-950 py-2 rounded-lg text-xs font-black";
+        localGrp.classList.add('hidden');
+        urlGrp.classList.remove('hidden');
+      }
+    }
+
+    function addPhotoToGallery() {
+      const title = document.getElementById('adminTitleInput').value.trim();
+      const desc = document.getElementById('adminDescInput').value.trim();
+      const tag = document.getElementById('adminCategoryInput').value;
+
+      if (!title || !desc) {
+        alert("タイトルと説明文を入力してください。");
+        return;
+      }
+
+      const finishAdding = (imgData) => {
+        const newItem = {
+          id: Date.now().toString(),
+          src: imgData,
+          title: title,
+          desc: desc,
+          category: `MOMENT #${currentGallery.length + 1}`,
+          tag: tag
+        };
+
+        currentGallery.push(newItem);
+        localStorage.setItem('motonari_gallery', JSON.stringify(currentGallery));
+        
+        document.getElementById('adminTitleInput').value = '';
+        document.getElementById('adminDescInput').value = '';
+        document.getElementById('adminUrlInput').value = '';
+        document.getElementById('adminFileInput').value = '';
+
+        renderGallery();
+        alert("新しい写真をギャラリーに追加しました！");
+      };
+
+      if (selectedImageSource === 'local') {
+        const fileInput = document.getElementById('adminFileInput');
+        const file = fileInput.files[0];
+        if (!file) {
+          alert("ローカルファイルを選択してください。");
+          return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          finishAdding(e.target.result);
+        };
+        reader.readAsDataURL(file);
+
+      } else {
+        const urlVal = document.getElementById('adminUrlInput').value.trim();
+        if (!urlVal) {
+          alert("画像のURLを入力してください。");
+          return;
+        }
+        finishAdding(urlVal);
+      }
+    }
+
+    function deletePhoto(index) {
+      if (confirm("この写真をポートフォリオから削除しますか？")) {
+        currentGallery.splice(index, 1);
+        localStorage.setItem('motonari_gallery', JSON.stringify(currentGallery));
+        renderGallery();
+      }
+    }
+
+    function resetGalleryToDefault() {
+      if (confirm("ギャラリーデータをデフォルトの初期状態に戻しますか？")) {
+        currentGallery = [...defaultGallery];
+        localStorage.removeItem('motonari_gallery');
+        renderGallery();
+      }
+    }
+
+
+    // --- 試合スケジュール更新システム ---
+    function readFileInputAsDataURL(fileInput) {
+      return new Promise((resolve) => {
+        const file = fileInput.files[0];
+        if (!file) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          resolve(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function updateNextMatchInfo() {
+      const homeFile = document.getElementById('adminMatchHomeLogoFile');
+      const awayFile = document.getElementById('adminMatchAwayLogoFile');
+
+      let homeLogoData = await readFileInputAsDataURL(homeFile);
+      if (!homeLogoData) {
+        homeLogoData = document.getElementById('adminMatchHomeLogo').value.trim();
+      }
+
+      let awayLogoData = await readFileInputAsDataURL(awayFile);
+      if (!awayLogoData) {
+        awayLogoData = document.getElementById('adminMatchAwayLogo').value.trim();
+      }
+
+      currentNextMatch = {
+        league: document.getElementById('adminMatchLeague').value.trim() || defaultNextMatch.league,
+        homeName: document.getElementById('adminMatchHomeName').value.trim() || defaultNextMatch.homeName,
+        homeAbbr: document.getElementById('adminMatchHomeAbbr').value.trim().toUpperCase() || defaultNextMatch.homeAbbr,
+        homeLogo: homeLogoData, 
+        awayName: document.getElementById('adminMatchAwayName').value.trim() || defaultNextMatch.awayName,
+        awayAbbr: document.getElementById('adminMatchAwayAbbr').value.trim().toUpperCase() || defaultNextMatch.awayAbbr,
+        awayLogo: awayLogoData,
+        date: document.getElementById('adminMatchDate').value.trim() || defaultNextMatch.date,
+        time: document.getElementById('adminMatchTime').value.trim() || defaultNextMatch.time,
+        venue: document.getElementById('adminMatchVenue').value.trim() || defaultNextMatch.venue,
+        mapUrl: document.getElementById('adminMatchMap').value.trim() || defaultNextMatch.mapUrl,
+        liveUrl: document.getElementById('adminMatchLive').value.trim() || defaultNextMatch.liveUrl
+      };
+
+      localStorage.setItem('motonari_nextmatch', JSON.stringify(currentNextMatch));
+      renderNextMatch();
+      
+      document.getElementById('adminMatchHomeLogo').value = currentNextMatch.homeLogo || '';
+      document.getElementById('adminMatchAwayLogo').value = currentNextMatch.awayLogo || '';
+      
+      homeFile.value = '';
+      awayFile.value = '';
+
+      alert("試合情報とロゴ設定を更新しました！");
+    }
+
+    function resetNextMatchToDefault() {
+      if (confirm("ネクストマッチデータを初期の対戦情報にリセットしますか？")) {
+        currentNextMatch = {...defaultNextMatch};
+        localStorage.removeItem('motonari_nextmatch');
+        renderNextMatch();
+        fillNextMatchForm();
+        alert("リセット完了しました。");
+      }
+    }
+
+
+    // --- ヒーロースライドショー更新 ---
+    async function updateHeroSlideshowInfo() {
+      const slide1File = document.getElementById('adminHeroFile1');
+      const slide2File = document.getElementById('adminHeroFile2');
+      const slide3File = document.getElementById('adminHeroFile3');
+
+      let slide1Data = await readFileInputAsDataURL(slide1File);
+      if (!slide1Data) {
+        slide1Data = document.getElementById('adminHeroUrl1').value.trim() || currentHeroSlides[0];
+      }
+
+      let slide2Data = await readFileInputAsDataURL(slide2File);
+      if (!slide2Data) {
+        slide2Data = document.getElementById('adminHeroUrl2').value.trim() || currentHeroSlides[1];
+      }
+
+      let slide3Data = await readFileInputAsDataURL(slide3File);
+      if (!slide3Data) {
+        slide3Data = document.getElementById('adminHeroUrl3').value.trim() || currentHeroSlides[2];
+      }
+
+      currentHeroSlides = [slide1Data, slide2Data, slide3Data];
+      localStorage.setItem('motonari_hero_slides', JSON.stringify(currentHeroSlides));
+      
+      renderHeroSlideshow();
+      fillHeroSlidesForm();
+
+      alert("ヒーロースライドを更新・保存しました！");
+    }
+
+    function resetHeroSlidesToDefault() {
+      if (confirm("スライド写真をデフォルト状態にリセットしますか？")) {
+        currentHeroSlides = [...defaultHeroSlides];
+        localStorage.removeItem('motonari_hero_slides');
+        renderHeroSlideshow();
+        fillHeroSlidesForm();
+        alert("デフォルトにリセットしました。");
+      }
+    }
+
+
+    // --- ダッシュボード・ログイン制御システム ---
+    function openAdminAuth() {
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminAuthError').classList.add('hidden');
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+      document.getElementById('adminPasswordInput').focus();
+    }
+
+    function closeAdminAuth() {
+      document.getElementById('adminAuthModal').classList.add('hidden');
+    }
+
+    function submitAdminAuth() {
+      const password = document.getElementById('adminPasswordInput').value;
+      if (password === 'motonari') {
+        closeAdminAuth();
+        openAdminDashboard();
+      } else {
+        document.getElementById('adminAuthError').classList.remove('hidden');
+      }
+    }
+
+    function openAdminDashboard() {
+      fillNextMatchForm();
+      fillHeroSlidesForm();
+      fillNewsForm();
+      fillVideoForm();
+      switchAdminTab('gallery');
+      document.getElementById('adminDashboardModal').classList.remove('hidden');
+    }
+
+    function closeAdminDashboard() {
+      document.getElementById('adminDashboardModal').classList.add('hidden');
+    }
+
+    // CMS 5大タブ切り替え
+    function switchAdminTab(tabName) {
+      const tabs = ['gallery', 'match', 'hero', 'news', 'video'];
+      tabs.forEach(t => {
+        document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('hidden');
+        const btn = document.getElementById(`adminBtnTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        btn.className = "px-4 py-2 rounded-full text-xs font-bold text-gray-400 hover:text-white transition whitespace-nowrap";
+      });
+
+      // 該当アクティブタブをオープン
+      document.getElementById(`adminTab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`adminBtnTab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
+      activeBtn.className = "px-4 py-2 rounded-full text-xs font-black bg-amber-400 text-gray-950 shadow-lg shadow-amber-400/20 whitespace-nowrap";
+    }
+
+    document.getElementById('adminPasswordInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        submitAdminAuth();
+      }
+    });
+
+
+    // --- 一般各種インタラクション ---
+    lucide.createIcons();
+
+    AOS.init({
+      once: true,
+      duration: 1000,
+    });
+
+    function handleFormSubmit() {
+      alert("メッセージ送信シミュレート完了。山下選手への温かい声援ありがとうございます！");
+    }
+
+    // ビデオ再生：CMS URL＋Coming Soon判定
+    function openVideo(period) {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+      const rawUrl = currentVideos[period];
+      
+      if(rawUrl && rawUrl.trim() !== '') {
+        const embedUrl = convertToEmbedUrl(rawUrl);
+        player.src = embedUrl;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        alert("動画は現在準備中です！");
+      }
+    }
+
+    function closeVideo() {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+      player.src = "";
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+    }
+
+    function openLightbox(imgSrc, captionText) {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      
+      lightboxImg.src = imgSrc;
+      lightboxCaption.textContent = captionText;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      lightbox.classList.remove('flex');
+      lightbox.classList.add('hidden');
+    }
+
+    // --- 背景パーティクル演出システム ---
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const particleCount = 40;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+    }
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = Math.random() * 0.3 - 0.15;
+        this.speedY = Math.random() * -0.5 - 0.2;
+        this.opacity = Math.random() * 0.5 + 0.2;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.y < 0) {
+          this.y = canvas.height;
+          this.x = Math.random() * canvas.width;
+        }
+      }
+      draw() {
+        ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    // 初期ロードシーケンス
+    resizeCanvas();
+    initParticles();
+    animateParticles();
+
+    renderHeroSlideshow();
+    renderGallery();
+    renderNextMatch();
+    renderNews();
+    renderTimelineButtons();
+  </script>
+</body>
+</html>
+```eof
